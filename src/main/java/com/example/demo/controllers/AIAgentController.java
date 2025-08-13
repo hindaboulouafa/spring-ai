@@ -8,27 +8,29 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
 public class AIAgentController {
-    private ChatClient chatClient;
 
-    private AIAgentController(ChatClient.Builder builder, ChatMemory memory) {
+    private final ChatClient chatClient;
+
+    public AIAgentController(ChatClient.Builder builder, ChatMemory memory) {
         this.chatClient = builder
-                            .defaultAdvisors(new SimpleLoggerAdvisor())
-                            .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
-                            .build();
+                .defaultAdvisors(new SimpleLoggerAdvisor())
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
+                .build();
     }
 
-@GetMapping("/chat")
-    public String askLLM(String query) {
+    @GetMapping("/chat")
+    public String askLLM(@RequestParam String query) {
 
         List<Message> examples = List.of(
                 new UserMessage("6+4"),
-                new AssistantMessage("le résultat est 10")
+                new AssistantMessage("Le résultat est 10")
         );
 
         return chatClient.prompt()
@@ -37,7 +39,5 @@ public class AIAgentController {
                 .user(query)
                 .call()
                 .content();
-
     }
-
 }
